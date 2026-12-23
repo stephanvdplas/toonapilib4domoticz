@@ -56,9 +56,19 @@ class ToonApiLibPlugin:
             updates_per_min = int(Parameters["Mode3"])
         self._heart_bead_mod = HEARTBEATS_PER_MIN * updates_per_min
 
+        # Create Toon API object if needed
         if self._my_toon is None:
             self._create_toon_object()
 
+        # Stop initialization if creating the object failed
+        if self._my_toon is None:
+            Domoticz.Error(
+                "[ToonDiag] Toon initialization failed. "
+                "Skipping device creation."
+            )
+            return
+
+        # Initialize and update devices
         self._toon_devices = DeviceFactory.create_devices(self._my_toon, Devices)
         self._update_devices()
 
@@ -83,12 +93,18 @@ class ToonApiLibPlugin:
 
             self._my_toon = toonapilib.Toon(token)
 
-        except Exception:
+        except Exception as ex:
+            import traceback
+
             self._my_toon = None
-            Domoticz.Log("Could not create a toonapilib object")
-            Domoticz.Log("Possible solution:")
-            Domoticz.Log("* Check your Access Token")
-            Domoticz.Log("* Restart Domoticz")
+            
+            Domoticz.Error(
+                "[ToonDiag] Failed to create toonapilib object: "
+                + type(ex).__name__ + ": " + str(ex)
+            )
+
+            for line in traceback.format_exc().splitlines():
+                Domoticz.Error("[ToonDiag] " + line)
 
     def _update_devices(self):
         if self._my_toon is not None:
