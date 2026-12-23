@@ -1,5 +1,4 @@
 import Domoticz
-import toonapilib
 from devices.device_container import container
 from devices.gas import DeviceGas
 from devices.heating_active import DeviceHeatingActive
@@ -11,7 +10,6 @@ from devices.program_state import DeviceProgramState
 from devices.set_point import DeviceSetPoint
 from devices.temperature import DeviceTemperature
 from devices.thermostat_state import DeviceThermostatState
-from devices.lights import DeviceLightState
 
 
 class DeviceFactory:
@@ -22,7 +20,7 @@ class DeviceFactory:
     def create_devices(toon, plugin_devices):
         Domoticz.Log("Check and create Toon devices")
 
-        """Adding standard devices"""
+        # Standard Toon devices
         container.add_device(DevicePower(plugin_devices, toon).create())
         container.add_device(DeviceGas(plugin_devices, toon).create())
         container.add_device(DeviceTemperature(plugin_devices, toon).create())
@@ -33,9 +31,5 @@ class DeviceFactory:
         container.add_device(DeviceThermostatState(plugin_devices, toon).create())
         container.add_device(DeviceProgramState(plugin_devices, toon).create())
         container.add_device(DeviceModulationLevel(plugin_devices, toon).create())
-
-        # Lights
-        for light in toon.lights:
-            container.add_device(DeviceLightState(plugin_devices, toon, light).create(light))
 
         return container
